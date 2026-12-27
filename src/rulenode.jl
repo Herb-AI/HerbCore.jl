@@ -778,6 +778,34 @@ function get_rule(hole::AbstractHole)
 end
 
 """
+    HerbCore.get_domain(grammar::AbstractGrammar, node::AbstractRuleNode)
+
+Return the possible rules for `node` as a bit vector. A rule node has only
+its own rule enabled. For a hole this returns the underlying domain, so
+copy the result before modifying it independently of the hole.
+"""
+function get_domain(grammar::AbstractGrammar, node::AbstractRuleNode)
+    domain = falses(length(grammar.rules))
+    domain[get_rule(node)] = true
+    return domain
+end
+get_domain(::AbstractGrammar, hole::AbstractHole) = hole.domain
+
+"""
+    HerbCore.get_type(grammar::AbstractGrammar, node::AbstractRuleNode)
+
+Return the production's left-hand side. A hole's possible rules are
+assumed to share a type. An empty domain has no type and raises an
+`ArgumentError`.
+"""
+get_type(grammar::AbstractGrammar, node::AbstractRuleNode) = grammar.types[get_rule(node)]
+function get_type(grammar::AbstractGrammar, hole::AbstractHole)
+    index = findfirst(hole.domain)
+    isnothing(index) && throw(ArgumentError("cannot determine the type of an empty hole"))
+    return grammar.types[index]
+end
+
+"""
 	have_same_shape(node1::AbstractRuleNode, node2::AbstractRuleNode)
 
 Returns true iff `node1` and `node2` have the same shape
